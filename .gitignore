@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environments
+.env
+.venv/
+venv/
+env/
+conda-env/
+
+# Data and outputs
+data/
+datasets/
+VOCdevkit/
+cifar100_data/
+CIFAR100_Split/
+tiny-imagenet-200/
+ImageNet/
+imagenet/
+outputs/
+output/
+results/
+runs/
+logs/
+wandb/
+saved_imgs/
+figures/generated/
+
+# Model checkpoints and large artifacts
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.zip
+*.tar
+*.tar.gz
+*.rar
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

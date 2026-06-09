@@ -1,0 +1,9 @@
+# Run these commands inside the unzipped Dyna-ViT GitHub-ready folder.
+# Replace YOUR_GITHUB_REPOSITORY_URL with your new GitHub repository URL.
+
+git init
+git add README.md requirements.txt .gitignore .gitattributes CITATION.cff src examples notebooks paper docs
+git commit -m "Add Dyna-ViT research code"
+git branch -M main
+git remote add origin YOUR_GITHUB_REPOSITORY_URL
+git push -u origin main

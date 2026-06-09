@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the Dyna-ViT paper."
+title: "Dyna-ViT: Parameter-Free Pre-Encoder Token Pruning for Efficient Vision Transformers"
+authors:
+  - family-names: Rubab
+    given-names: Syeda Fiza
+  - family-names: Abdul Ghaffar
+    given-names: Arslan
+  - family-names: Jami Gul
+    given-names: Malik Junaid
+  - family-names: Murtala
+    given-names: Sheriff
+  - family-names: Lee
+    given-names: Ingyu
+  - family-names: Choi
+    given-names: Gyu Sang
+year: 2026
+conference: "CVPR Findings"

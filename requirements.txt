@@ -1,0 +1,16 @@
+torch
+torchvision
+timm
+numpy
+pandas
+scikit-learn
+scikit-image
+matplotlib
+seaborn
+opencv-python
+Pillow
+tqdm
+fvcore
+lime
+jupyter
+ipykernel
