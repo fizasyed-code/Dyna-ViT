@@ -1,14 +1,20 @@
-# Dyna-ViT: Parameter-Free Pre-Encoder Token Pruning for Efficient Vision Transformers
-
-This repository contains research code and cleaned notebooks for the paper:
+# Dyna-ViT
 
 **Dyna-ViT: Parameter-Free Pre-Encoder Token Pruning for Efficient Vision Transformers**  
-Syeda Fiza Rubab, Arslan Abdul Ghaffar, Malik Junaid Jami Gul, Sheriff Murtala, Ingyu Lee, Gyu Sang Choi  
-Yeungnam University, South Korea
+Syeda Fiza Rubab, Arslan Abdul Ghaffar, Malik Junaid Jami Gul, Sheriff Murtala, Ingyu Lee, and Gyu Sang Choi  
+**CVPR Findings 2026**
+
+[Read the paper](https://openaccess.thecvf.com/content/CVPR2026F/html/Rubab_Dyna-ViT_Parameter-Free_Pre-Encoder_Token_Pruning_for_Efficient_Vision_Transformers_CVPRF_2026_paper.html)
+
+## Repository status
+
+This repository currently contains **documentation, citation metadata, and a dependency list**. Implementation code, inference examples, experiment notebooks, datasets, and trained checkpoints are not included in the public `main` branch.
+
+Consult the published paper for the method, experimental protocol, and reported results. This repository does not yet provide a runnable reproduction package.
 
 ## Overview
 
-Dyna-ViT is a parameter-free front end for Vision Transformers. It ranks image patches with a simple unsupervised saliency score, keeps the top-K patches, and sends the shortened token sequence to an otherwise unchanged ViT encoder.
+Dyna-ViT is a parameter-free front end for Vision Transformers. It ranks image patches using an unsupervised saliency score, retains the top-K patches, and sends the shortened token sequence to an otherwise unchanged ViT encoder.
 
 ```text
 Input image
@@ -23,7 +29,7 @@ Parameter-free saliency scoring: L2 / Sobel / Entropy
 Top-K patch selection
     |
     v
-Gather selected patch embeddings + matching positional embeddings
+Selected patch embeddings + matching positional embeddings
     |
     v
 Unmodified ViT encoder
@@ -32,111 +38,46 @@ Unmodified ViT encoder
 Classification output
 ```
 
-## Main idea
+For a ViT-B/16 model at 224 × 224 resolution, the dense input has 196 patch tokens plus a `[CLS]` token. A 70% keep ratio retains 137 patch tokens, producing a sequence of 138 tokens including `[CLS]`.
 
-For a ViT-B/16 model at 224 × 224 resolution, the dense baseline uses 196 patch tokens plus the `[CLS]` token. Dyna-ViT keeps only the most informative patches, for example K=70%, producing a shorter sequence of `1 + 137` tokens while preserving the standard ViT backbone.
+The research examines the accuracy–efficiency tradeoff of selecting tokens before encoder processing. Consult the paper for dataset-specific settings and comparisons; this repository does not currently provide a way to reproduce those experiments.
 
-## Repository structure
+## Results reported in the paper
+
+The following values are reported in **Table 2** of the [published paper](https://openaccess.thecvf.com/content/CVPR2026F/html/Rubab_Dyna-ViT_Parameter-Free_Pre-Encoder_Token_Pruning_for_Efficient_Vision_Transformers_CVPRF_2026_paper.html). They use matched ViT-B/16 backbones and 224 × 224 inputs. Dyna-ViT uses L2 saliency and a 70% keep ratio.
+
+| Dataset and split | Baseline accuracy | Dyna-ViT accuracy | Baseline time/epoch | Dyna-ViT time/epoch |
+|---|---:|---:|---:|---:|
+| PASCAL VOC, 5-class validation | 96.8% | 97.1% | 16.7 s | 12.5 s |
+| CIFAR-100, test | 92.0% | 91.7% | 163 s | 117 s |
+| Tiny-ImageNet, validation | 85.5% | 88.31% | 515 s | approximately 407 s |
+
+Timing is average seconds per epoch on a **single NVIDIA T4 with PyTorch AMP (FP16)**. The baseline processes 197 tokens; Dyna-ViT processes 138 tokens, including `[CLS]`.
+
+The paper reports AdamW optimization, StepLR scheduling, and seeds 42, 43, and 44 under matched training recipes. These are paper-reported results, not independently reproduced benchmarks from the current public repository.
+
+## Public repository contents
 
 ```text
 .
-├── README.md
-├── requirements.txt
-├── .gitignore
 ├── .gitattributes
+├── .gitignore
 ├── CITATION.cff
-├── src/
-│   └── dynavit_token_pruning.py
-├── examples/
-│   └── minimal_inference.py
-├── notebooks/
-│   ├── dynavit_voc_tinyimagenet_experiments.ipynb
-│   ├── dynavit_voc_tinyimagenet_experiments_variant.ipynb
-│   ├── cifar100_experiment.ipynb
-│   ├── dynamicvit_baseline_comparison.ipynb
-│   ├── tome_baseline_comparison.ipynb
-│   └── tome_baseline_comparison_variant.ipynb
-├── paper/
-│   ├── Dyna-ViT_CVPRF_2026_paper.pdf
-│   └── Dyna-ViT_CVPRF_2026_supplemental.pdf
-└── docs/
-    └── NOTEBOOKS.md
+├── README.md
+├── github_upload_commands.txt
+└── requirements.txt
 ```
 
-## Installation
-
-Create a Python environment and install the required packages:
-
-```bash
-pip install -r requirements.txt
-```
-
-For CUDA-enabled training, install the PyTorch build that matches your CUDA version from the official PyTorch installation page.
-
-## Quick inference example
-
-```bash
-python examples/minimal_inference.py
-```
-
-## Running the notebooks
-
-Open the notebooks with Jupyter or Google Colab:
-
-```bash
-jupyter notebook
-```
-
-Recommended order:
-
-1. `notebooks/dynavit_voc_tinyimagenet_experiments.ipynb`
-2. `notebooks/cifar100_experiment.ipynb`
-3. `notebooks/dynamicvit_baseline_comparison.ipynb`
-4. `notebooks/tome_baseline_comparison.ipynb`
-
-## Datasets
-
-The experiments use public datasets:
-
-- PASCAL VOC 5-class subset
-- CIFAR-100
-- Tiny-ImageNet
-- ImageNet-1k for scalability evaluation
-
-Datasets, checkpoints, and generated outputs are not included in this repository. Place datasets under `data/` or update the dataset paths inside the notebooks.
-
-## Main reported results
-
-| Dataset | Method | Accuracy | Time / epoch | Sequence length |
-|---|---:|---:|---:|---:|
-| VOC-val | ViT-B/16 baseline | 96.8% | 16.7s | 197 |
-| VOC-val | Dyna-ViT, K=70% | 97.1% | 12.5s | 1+137 |
-| CIFAR-100 test | ViT-B/16 baseline | 92.0% | 163s | 197 |
-| CIFAR-100 test | Dyna-ViT, K=70% | 91.7% | 117s | 1+137 |
-| Tiny-ImageNet | ViT-B/16 baseline | 85.5% | 515s | 197 |
-| Tiny-ImageNet | Dyna-ViT, K=70% | 88.31% | ~407s | 1+137 |
-
-## Reproducibility notes
-
-- Backbone: `vit_base_patch16_224` from `timm`
-- Optimizer: AdamW
-- Scheduler: StepLR
-- Saliency proxies: L2, Sobel, Entropy
-- Main keep ratio: K=70%
-- Hardware used in the paper: single NVIDIA T4 GPU with AMP FP16
-- Random seeds: 42, 43, 44
+`github_upload_commands.txt` contains repository upload notes; it is not an inference or evaluation entry point. Datasets, trained checkpoints, and experiment outputs are not included.
 
 ## Citation
 
-```bibtex
-@inproceedings{rubab2026dynavit,
-  title     = {Dyna-ViT: Parameter-Free Pre-Encoder Token Pruning for Efficient Vision Transformers},
-  author    = {Rubab, Syeda Fiza and Abdul Ghaffar, Arslan and Jami Gul, Malik Junaid and Murtala, Sheriff and Lee, Ingyu and Choi, Gyu Sang},
-  booktitle = {CVPR Findings},
-  year      = {2026}
-}
-```
+Please cite the published paper when referring to Dyna-ViT:
+
+Syeda Fiza Rubab, Arslan Abdul Ghaffar, Malik Junaid Jami Gul, Sheriff Murtala, Ingyu Lee, and Gyu Sang Choi. **Dyna-ViT: Parameter-Free Pre-Encoder Token Pruning for Efficient Vision Transformers.** CVPR Findings, 2026.
+
+The [official paper page](https://openaccess.thecvf.com/content/CVPR2026F/html/Rubab_Dyna-ViT_Parameter-Free_Pre-Encoder_Token_Pruning_for_Efficient_Vision_Transformers_CVPRF_2026_paper.html) provides the publication record. Repository citation metadata is also available in [CITATION.cff](CITATION.cff).
 
 ## License
 
-Please add a license file before public release if you want other researchers to reuse the code under clear terms.
+A repository license has not been specified. The paper remains subject to the publisher's terms.
